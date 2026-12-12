@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish release assets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect assets
+        run: |
+          dir="release/${GITHUB_REF_NAME}"
+          test -d "$dir" || { echo "missing $dir"; exit 1; }
+          mkdir -p out
+          for f in "$dir"/*; do
+            name="$(basename "$f")"
+            case "$name" in
+              *.pdf) cp "$f" "out/Hamgam-Install-Guide-fa.pdf" ;;
+              *) cp "$f" "out/$name" ;;
+            esac
+          done
+          ls -la out
+      - name: Extract release notes
+        run: |
+          awk '/^## \[/{n++} n==1' CHANGELOG.md | sed '1d' | grep -v '^\[' > notes.md
+          printf '<div dir="rtl">\n\n%s\n\n</div>\n' "$(cat notes.md)" > body.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Hamgam ${{ github.ref_name }}
+          body_path: body.md
+          files: out/*
