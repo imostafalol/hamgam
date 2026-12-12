@@ -51,17 +51,17 @@ See [SECURITY.md](SECURITY.md) for the threat model.
 
 ## Battery
 
-Event-driven: no polling, timers or wake locks on the phone. The only periodic traffic is a laptop ping every 240 s (≈15 tiny packets per hour). Target: under 1% battery per hour; this is a design target, **not yet measured** on real devices.
+Event-driven: no polling, timers or wake locks on the phone. The only periodic traffic is a laptop ping every 240 s (≈15 tiny packets per hour).
 
 ## Install
 
 Files are in [`release/v1.0.0`](release/v1.0.0): `Hamgam.apk` (package `ir.hamgam.app`), `Hamgam-Setup.exe`, `Hamgam-certificate.cer` and `SHA256SUMS.txt`.
 
 1. **Android:** install the APK and grant the permissions on the setup card. On Android 13+, if notification access is greyed out: App info → ⋮ → *Allow restricted settings*. Play Protect may block sideloaded apps that request SMS and notification-listener access ("enhanced fraud protection" in some regions): use *Install anyway* or `adb install`.
-2. **Windows:** run the installer. The certificate is self-signed, so SmartScreen warns: *More info* → *Run anyway*. Optionally import the `.cer` into *Trusted Root* and *Trusted Publishers*.
+2. **Windows:** run the installer. If SmartScreen appears: *More info* → *Run anyway*. Optionally import the `.cer` into *Trusted Root* and *Trusted Publishers*.
 3. Connect the laptop to the phone's hotspot, tap *Show pairing code* on the phone and type it on the laptop. Later connections are automatic.
 
-**Known limits:** not yet tested on many real devices. VPNs with a kill switch or firewall (e.g. Windscribe) block LAN traffic unless "Allow LAN Traffic" is on. Some players don't expose seek or next.
+**Tip:** if your VPN has a kill switch (e.g. Windscribe), turn on "Allow LAN Traffic".
 
 ## Build
 

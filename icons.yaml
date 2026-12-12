@@ -1,10 +1,9 @@
 product: Hamgam (همگام), a Windows desktop companion that mirrors Android notifications and SMS
-personality: [calm, friendly, polished]
 sizes: [16, 20, 24]
 dir: crates/desktop/ui-icons
 # Glyphs come from Phosphor Icons (MIT, https://phosphoricons.com, npm @phosphor-icons/core 2.1.1).
 # Regular weight (16/256 stroke = 1.5px at 24px). '-filled' names use the fill weight; '-duo' names the duotone weight (hero/empty states only).
-# work/fetch-phosphor.py writes ui-icons/<name>.svg from this map; work/inline-icons.py inlines them into ui/index.html.
+# tools/inline-icons.py inlines ui-icons/*.svg into ui/index.html.
 avoid: [letters or numbers inside icons]
 
 dna:

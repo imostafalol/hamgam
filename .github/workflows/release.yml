@@ -13,6 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Version
+        id: v
+        run: echo "ver=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
       - name: Collect assets
         run: |
           dir="release/${GITHUB_REF_NAME}"
@@ -32,6 +35,6 @@ jobs:
           printf '<div dir="rtl">\n\n%s\n\n</div>\n' "$(cat notes.md)" > body.md
       - uses: softprops/action-gh-release@v2
         with:
-          name: Hamgam ${{ github.ref_name }}
+          name: Hamgam ${{ steps.v.outputs.ver }}
           body_path: body.md
           files: out/*
