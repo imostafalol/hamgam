@@ -1,0 +1,32 @@
+[workspace]
+resolver = "2"
+members = ["crates/proto", "crates/phone-core", "crates/client-core", "crates/desktop", "crates/sim"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+snow = { version = "0.9", default-features = false, features = ["default-resolver"] }
+spake2 = "0.4"
+rand = "0.8"
+base64 = "0.22"
+hex = "0.4"
+socket2 = { version = "0.5", features = ["all"] }
+sha2 = "0.10"
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "unwind"
+strip = true
+
+# Windows build: the `windows` crate is huge; fat LTO needs >7 GB RAM.
+[profile.win]
+inherits = "release"
+lto = false
+codegen-units = 16

@@ -1,0 +1,16 @@
+[package]
+name = "hamgam-sim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Phone simulator and end-to-end tests (phone core <-> laptop engine over real TCP)."
+
+[[bin]]
+name = "hamgam-sim"
+path = "src/main.rs"
+
+[dependencies]
+hamgam-phone = { path = "../phone-core" }
+hamgam-client = { path = "../client-core" }
+hamgam-proto = { path = "../proto" }

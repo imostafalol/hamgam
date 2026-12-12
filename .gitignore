@@ -1,0 +1,28 @@
+# Build output
+/target
+/dist
+/android/build
+*.unsigned.*
+*.idsig
+
+# Signing material: never commit (see keys/README.md)
+/keys/*
+!/keys/README.md
+*.jks
+*.keystore
+*.pfx
+*.p12
+*.key
+*.pem
+keystore.properties
+codesign.properties
+
+# Local cargo config (target-dir, linkers)
+/.cargo/config.toml
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

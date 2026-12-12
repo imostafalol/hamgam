@@ -1,0 +1,100 @@
+product: Hamgam (همگام), a Windows desktop companion that mirrors Android notifications and SMS
+personality: [calm, friendly, polished]
+sizes: [16, 20, 24]
+dir: crates/desktop/ui-icons
+# Glyphs come from Phosphor Icons (MIT, https://phosphoricons.com, npm @phosphor-icons/core 2.1.1).
+# Regular weight (16/256 stroke = 1.5px at 24px). '-filled' names use the fill weight; '-duo' names the duotone weight (hero/empty states only).
+# work/fetch-phosphor.py writes ui-icons/<name>.svg from this map; work/inline-icons.py inlines them into ui/index.html.
+avoid: [letters or numbers inside icons]
+
+dna:
+  style: outline
+  stroke: 1.5
+  grid: 24
+  padding: 1
+  keylines: { circle: 20, square: 18, portrait: [16, 20], landscape: [20, 16] }
+  corners: { family: circular, radius: { large: 2, small: 1 }, largeThreshold: 8 }
+  caps: round
+  joins: round
+  angles: [0, 45, 90]
+  detail: low
+  minGap: 2
+  badge: { position: bottom-right, size: 8, gap: 2 }
+
+set: phosphor
+map:  # our name: phosphor name[:weight]
+  alert-circle: warning-circle
+  alarm: alarm
+  app-window: app-window
+  archive-box: archive
+  arrow-up: arrow-up
+  bell: bell
+  bell-off: bell-slash
+  bell-ringing: bell-ringing
+  bolt: lightning
+  check: check
+  check-circle: check-circle
+  check-double: checks
+  chevron-down: caret-down
+  chevron-left: caret-left
+  circle-help: question
+  clock: clock
+  copy: copy
+  dots: dots-three
+  download: download-simple
+  envelope: envelope-simple
+  envelope-open: envelope-simple-open
+  external: arrow-square-out
+  eye: eye
+  eye-off: eye-slash
+  gear: gear-six
+  heart: heart
+  heart-filled: heart:fill
+  image: image
+  link-off: link-break
+  lock: lock-simple
+  magnifier: magnifying-glass
+  message-bubble: chat-circle
+  monitor: monitor
+  moon: moon
+  music-note: music-note
+  music-notes: music-notes
+  pause-filled: pause:fill
+  pencil-square: note-pencil
+  person: user
+  phone: phone
+  phone-call: phone-call
+  phone-down: phone-disconnect
+  pin: push-pin
+  pin-filled: push-pin:fill
+  play-filled: play:fill
+  plus: plus
+  power: power
+  refresh: arrows-clockwise
+  reply-arrow: arrow-bend-up-left
+  share-nodes: share-network
+  sidebar-panel: sidebar-simple
+  sim-card: sim-card
+  skip-next-filled: skip-forward:fill
+  skip-prev-filled: skip-back:fill
+  smartphone: device-mobile
+  smile: smiley
+  sparkles: sparkle
+  speaker: speaker-high
+  stop-square: stop
+  sun: sun
+  thumbs-down: thumbs-down
+  thumbs-up: thumbs-up
+  trash: trash
+  vibrate: vibrate
+  volume-high: speaker-simple-high
+  volume-low: speaker-simple-low
+  volume-none: speaker-simple-none
+  volume-mute: speaker-simple-slash
+  wifi: wifi-high
+  x: x
+  bell-duo: bell-simple-ringing:duotone
+  message-duo: chat-circle-dots:duotone
+  search-duo: magnifying-glass:duotone
+  check-duo: check-circle:duotone
+  music-duo: music-notes:duotone

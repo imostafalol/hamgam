@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">همگام</string>
+    <string name="status_waiting">منتظر اتصال لپ‌تاپ</string>
+    <string name="status_error">راه‌اندازی ناموفق بود؛ برنامه را باز کنید</string>
+    <string name="channel_status">وضعیت اتصال</string>
+</resources>

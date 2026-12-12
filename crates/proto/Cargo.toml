@@ -1,0 +1,16 @@
+[package]
+name = "hamgam-proto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Hamgam wire protocol: messages, framing, Noise sessions, SPAKE2 pairing, discovery"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+snow.workspace = true
+spake2.workspace = true
+rand.workspace = true
+hex.workspace = true
+sha2.workspace = true
+socket2.workspace = true

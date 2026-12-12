@@ -1,0 +1,54 @@
+[package]
+name = "hamgam-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Hamgam for Windows: tray app, toasts, inbox window."
+
+[lib]
+name = "hamgam_desktop"
+path = "src/lib.rs"
+
+[[bin]]
+name = "Hamgam"
+path = "src/main.rs"
+
+[dependencies]
+hamgam-client = { path = "../client-core" }
+hamgam-proto = { path = "../proto" }
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+tao = "0.34"
+wry = { version = "0.53", default-features = false, features = ["protocol", "os-webview"] }
+tray-icon = "0.21"
+windows = { version = "0.61", features = [
+  "Foundation",
+  "Foundation_Collections",
+  "Data_Xml_Dom",
+  "UI_Notifications",
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_System_Threading",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_Diagnostics_Debug",
+  "Win32_System_Kernel",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Registry",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_Graphics_Dwm",
+  "Win32_Media_Audio",
+  "Win32_Security_Authorization",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_Variant",
+  "Win32_Storage_FileSystem",
+  "Win32_Storage_EnhancedStorage",
+  "Win32_UI_Shell_PropertiesSystem",
+  "Win32_UI_Input_KeyboardAndMouse",
+] }
+
+[build-dependencies]
+embed-resource = "3"

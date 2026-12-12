@@ -1,0 +1,20 @@
+[package]
+name = "hamgam-phone"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Hamgam phone core: LAN server, pairing, event fan-out. Loaded by the Android app through JNI."
+
+[lib]
+name = "hamgam"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+hamgam-proto = { path = "../proto" }
+serde.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+socket2.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { version = "0.21", default-features = false }
