@@ -147,13 +147,19 @@ fn full_flow() {
     let r3 = client.send_sms("fail", "x").unwrap();
     wait(&rx, |e| matches!(e, Event::Result { req, ok: false, err, .. } if *req == r3 && err == "no service"));
     client.dismiss("n1");
+    // `dismiss` is fire-and-forget: the phone records it on its own thread, so
+    // wait for that record instead of racing the local NotifRemoved event below.
+    let end = Instant::now() + Duration::from_secs(15);
+    while !log.0.lock().unwrap().contains(&"dismiss n1".to_string()) {
+        assert!(Instant::now() < end, "phone never recorded `dismiss n1`");
+        std::thread::sleep(Duration::from_millis(5));
+    }
     phone.remove_notification("n1");
     wait(&rx, |e| matches!(e, Event::NotifRemoved(k) if k == "n1"));
     {
         let l = log.0.lock().unwrap();
         assert!(l.contains(&"reply n1 باشه".to_string()), "{l:?}");
         assert!(l.contains(&"sms +989121112233 ممنون".to_string()));
-        assert!(l.contains(&"dismiss n1".to_string()));
     }
 
     // Phone drops the link: laptop reconnects by itself.
