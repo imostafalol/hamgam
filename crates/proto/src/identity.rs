@@ -123,3 +123,61 @@ mod hex32 {
         v.try_into().map_err(|_| serde::de::Error::custom("expected 32 bytes"))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn peer(byte: u8, name: &str) -> Peer {
+        Peer { name: name.into(), public: [byte; 32], paired_at: 0, last_addr: String::new() }
+    }
+
+    #[test]
+    fn upsert_replaces_same_key_and_drops_oldest() {
+        let mut peers = Peers::default();
+        peers.upsert(peer(1, "a"), 2);
+        peers.upsert(peer(2, "b"), 2);
+        peers.upsert(peer(1, "a2"), 2);
+        assert_eq!(peers.peers.len(), 2);
+        assert_eq!(peers.find(&[1u8; 32]).unwrap().name, "a2");
+        peers.upsert(peer(3, "c"), 2);
+        assert_eq!(peers.peers.len(), 2);
+        assert!(peers.find(&[2u8; 32]).is_none(), "oldest peer should be dropped");
+    }
+
+    #[test]
+    fn remove_by_fingerprint() {
+        let mut peers = Peers::default();
+        let p = peer(7, "x");
+        let id = p.id();
+        peers.upsert(p, 4);
+        assert!(!peers.remove("deadbeefdeadbeef"));
+        assert!(peers.remove(&id));
+        assert!(peers.peers.is_empty());
+    }
+
+    #[test]
+    fn load_or_create_is_stable_and_peers_roundtrip() {
+        let dir = std::env::temp_dir().join(format!("hamgam-identity-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let path = dir.join("identity.json");
+        let first = Identity::load_or_create(&path).unwrap();
+        let second = Identity::load_or_create(&path).unwrap();
+        assert_eq!(first.public, second.public);
+        assert_eq!(first.private, second.private);
+
+        let ppath = dir.join("peers.json");
+        let mut peers = Peers::default();
+        peers.upsert(peer(9, "phone"), 4);
+        peers.save(&ppath).unwrap();
+        assert_eq!(Peers::load(&ppath).peers, peers.peers);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn fingerprint_is_16_hex_chars() {
+        let f = fingerprint(&[0u8; 32]);
+        assert_eq!(f.len(), 16);
+        assert!(f.chars().all(|c| c.is_ascii_hexdigit()));
+    }
+}
