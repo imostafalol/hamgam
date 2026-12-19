@@ -187,3 +187,94 @@ pub fn accept_session(
     let (r, w) = split(hs, stream)?;
     Ok((r, w, remote))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Read;
+    use std::net::TcpListener;
+    use std::thread::JoinHandle;
+
+    type Accepted = Result<(SecureReader, SecureWriter, [u8; 32])>;
+
+    /// Start a phone-side listener that consumes the preface and answers one
+    /// session; `allowed` decides whether the laptop's key is accepted.
+    fn phone(
+        phone_id: &Identity,
+        allowed: [u8; 32],
+        accept: bool,
+    ) -> (std::net::SocketAddr, JoinHandle<Accepted>) {
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = l.local_addr().unwrap();
+        let me = phone_id.clone();
+        let t = std::thread::spawn(move || {
+            let (mut s, _) = l.accept().unwrap();
+            let mut pre = [0u8; 5];
+            s.read_exact(&mut pre).unwrap();
+            assert_eq!(&pre, crate::PREFACE_SESSION);
+            accept_session(s, &me, |k| accept && *k == allowed)
+        });
+        (addr, t)
+    }
+
+    #[test]
+    fn session_roundtrip_and_remote_identity() {
+        let phone_id = Identity::generate();
+        let laptop = Identity::generate();
+        let (addr, t) = phone(&phone_id, laptop.public, true);
+        let s = TcpStream::connect(addr).unwrap();
+        let (_r, mut w) = connect_session(s, &laptop, &phone_id.public).unwrap();
+        let (mut pr, _pw, remote) = t.join().unwrap().unwrap();
+        assert_eq!(remote, laptop.public);
+
+        w.send(&Msg::Ping { id: 7 }).unwrap();
+        assert!(matches!(pr.recv().unwrap(), Msg::Ping { id: 7 }));
+    }
+
+    #[test]
+    fn large_and_empty_messages_are_chunked_transparently() {
+        let phone_id = Identity::generate();
+        let laptop = Identity::generate();
+        let (addr, t) = phone(&phone_id, laptop.public, true);
+        let s = TcpStream::connect(addr).unwrap();
+        let (_r, mut w) = connect_session(s, &laptop, &phone_id.public).unwrap();
+        let (mut pr, _pw, _) = t.join().unwrap().unwrap();
+
+        // Spans several Noise messages, and is not a multiple of the chunk size.
+        let big: Vec<u8> = (0..CHUNK * 3 + 10).map(|i| (i % 251) as u8).collect();
+        let reader = std::thread::spawn(move || {
+            let first = pr.recv_bytes().unwrap();
+            let second = pr.recv_bytes().unwrap();
+            (first, second)
+        });
+        w.send_bytes(&big).unwrap();
+        w.send_bytes(&[]).unwrap();
+        let (first, second) = reader.join().unwrap();
+        assert_eq!(first, big);
+        assert!(second.is_empty());
+    }
+
+    #[test]
+    fn oversized_message_is_rejected_before_sending() {
+        let phone_id = Identity::generate();
+        let laptop = Identity::generate();
+        let (addr, t) = phone(&phone_id, laptop.public, true);
+        let s = TcpStream::connect(addr).unwrap();
+        let (_r, mut w) = connect_session(s, &laptop, &phone_id.public).unwrap();
+        let _ = t.join().unwrap().unwrap();
+
+        let too_big = vec![0u8; MAX_MESSAGE + 1];
+        assert!(matches!(w.send_bytes(&too_big), Err(Error::Protocol(_))));
+    }
+
+    #[test]
+    fn unpaired_laptop_is_refused() {
+        let phone_id = Identity::generate();
+        let laptop = Identity::generate();
+        let (addr, t) = phone(&phone_id, laptop.public, false);
+        let s = TcpStream::connect(addr).unwrap();
+        // The phone drops the connection without answering the handshake.
+        assert!(connect_session(s, &laptop, &phone_id.public).is_err());
+        assert!(matches!(t.join().unwrap(), Err(Error::UnknownPeer)));
+    }
+}
