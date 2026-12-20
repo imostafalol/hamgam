@@ -42,7 +42,7 @@ mod tests {
     }
 
     #[test]
-    fn بزرگ‌تر_از_سقف_نوشته_نمی‌شود() {
+    fn oversized_frame_is_not_written() {
         let mut v = Vec::new();
         let e = write_frame(&mut v, &vec![0u8; MAX_FRAME + 1]).unwrap_err();
         assert_eq!(e.kind(), std::io::ErrorKind::InvalidInput);
@@ -53,14 +53,14 @@ mod tests {
     }
 
     #[test]
-    fn طول_اعلام‌شدهٔ_بزرگ_خوانده_نمی‌شود() {
+    fn oversized_declared_length_is_rejected() {
         let mut c = std::io::Cursor::new(((MAX_FRAME + 1) as u32).to_be_bytes().to_vec());
         let e = read_frame(&mut c).unwrap_err();
         assert_eq!(e.kind(), std::io::ErrorKind::InvalidData);
     }
 
     #[test]
-    fn فریم_ناقص_خطا_می‌دهد() {
+    fn truncated_frame_is_an_error() {
         let mut v = Vec::new();
         write_frame(&mut v, b"hello").unwrap();
         v.truncate(v.len() - 1);
