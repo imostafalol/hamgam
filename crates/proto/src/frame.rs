@@ -40,4 +40,31 @@ mod tests {
         assert_eq!(read_frame(&mut c).unwrap(), b"hello");
         assert_eq!(read_frame(&mut c).unwrap(), b"");
     }
+
+    #[test]
+    fn بزرگ‌تر_از_سقف_نوشته_نمی‌شود() {
+        let mut v = Vec::new();
+        let e = write_frame(&mut v, &vec![0u8; MAX_FRAME + 1]).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::InvalidInput);
+        assert!(v.is_empty());
+        // دقیقاً به اندازهٔ سقف مجاز است.
+        write_frame(&mut v, &vec![0u8; MAX_FRAME]).unwrap();
+        assert_eq!(v.len(), 4 + MAX_FRAME);
+    }
+
+    #[test]
+    fn طول_اعلام‌شدهٔ_بزرگ_خوانده_نمی‌شود() {
+        let mut c = std::io::Cursor::new(((MAX_FRAME + 1) as u32).to_be_bytes().to_vec());
+        let e = read_frame(&mut c).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn فریم_ناقص_خطا_می‌دهد() {
+        let mut v = Vec::new();
+        write_frame(&mut v, b"hello").unwrap();
+        v.truncate(v.len() - 1);
+        let e = read_frame(&mut std::io::Cursor::new(v)).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::UnexpectedEof);
+    }
 }
