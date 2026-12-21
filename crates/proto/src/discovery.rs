@@ -112,4 +112,44 @@ mod tests {
         assert_eq!(f[0].info.name, "Pixel");
         assert!(f[0].info.pairing);
     }
+
+    fn announce(name: &str, fp: &str) -> Announce {
+        Announce { name: name.into(), port: 1, fp: fp.into(), pairing: false, ver: 1 }
+    }
+
+    #[test]
+    fn serve_ignores_non_probe_datagrams() {
+        let s = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let addr = s.local_addr().unwrap();
+        std::thread::spawn(move || serve(&s, || announce("Pixel", "ab"), || false));
+
+        let client = UdpSocket::bind("127.0.0.1:0").unwrap();
+        client.set_read_timeout(Some(Duration::from_millis(300))).unwrap();
+        let mut buf = [0u8; 1024];
+
+        // Garbage must get no answer.
+        client.send_to(b"nope!", addr).unwrap();
+        assert!(client.recv_from(&mut buf).is_err());
+
+        // A real probe still works afterwards.
+        client.send_to(PROBE, addr).unwrap();
+        let (n, _) = client.recv_from(&mut buf).unwrap();
+        assert_eq!(&buf[..5], ANSWER);
+        let info: Announce = serde_json::from_slice(&buf[5..n]).unwrap();
+        assert_eq!(info.name, "Pixel");
+    }
+
+    #[test]
+    fn probe_dedups_by_fingerprint() {
+        let a = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let b = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let targets = [a.local_addr().unwrap(), b.local_addr().unwrap()];
+        // Two targets answering with the same fingerprint (e.g. one phone
+        // reachable on two interfaces) must be reported once.
+        std::thread::spawn(move || serve(&a, || announce("Pixel", "same"), || false));
+        std::thread::spawn(move || serve(&b, || announce("Pixel", "same"), || false));
+        let f = probe(&targets, Duration::from_millis(400));
+        assert_eq!(f.len(), 1);
+        assert_eq!(f[0].info.fp, "same");
+    }
 }
