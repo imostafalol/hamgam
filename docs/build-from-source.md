@@ -45,6 +45,12 @@ cargo test -p hamgam-proto -p hamgam-client -p hamgam-sim -p hamgam-desktop
 cargo run -p hamgam-sim
 ```
 
+هستهٔ گوشی روی رایانه (مثل شبیه‌ساز و آزمون‌ها) به‌طور پیش‌فرض فقط هشدارها را در `stderr` می‌نویسد. برای دیدن پیام‌های معمولی هم، متغیر محیطی `HAMGAM_LOG` را با هر مقداری تنظیم کنید:
+
+```bash
+HAMGAM_LOG=1 cargo run -p hamgam-sim
+```
+
 ## کلیدهای امضا
 
 کلیدها در مخزن نیستند. پیش از ساخت، کلیدهای خودتان را طبق [`keys/README.md`](../keys/README.md) بسازید:
