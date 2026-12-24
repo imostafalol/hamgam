@@ -616,3 +616,25 @@ enum SessionEnd {
 pub fn safe_name(id: &str) -> String {
     id.chars().map(|c| if c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-' { c } else { '_' }).collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::safe_name;
+
+    #[test]
+    fn safe_name_keeps_allowed_characters() {
+        assert_eq!(safe_name("com.app-1_x"), "com.app-1_x");
+    }
+
+    #[test]
+    fn safe_name_replaces_path_separators() {
+        let n = safe_name("../etc/passwd");
+        assert!(!n.contains('/'));
+        assert_eq!(n, ".._etc_passwd");
+    }
+
+    #[test]
+    fn safe_name_replaces_each_non_ascii_char() {
+        assert_eq!(safe_name("a b\\c:é"), "a_b_c__");
+    }
+}
