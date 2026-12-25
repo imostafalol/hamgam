@@ -8,8 +8,8 @@ Example: mirror the phone's clipboard.
 4. **Android layer**: the listener/receiver that produces the event (keep it event-driven: receivers, observers, callbacks; never timers).
 5. **Laptop engine** (`crates/client-core/src/lib.rs`): add an `Event` variant and map the message in `session()`.
 6. **Windows app**: model change in `crates/desktop/src/lib.rs`, push to UI in `win/mod.rs::on_core`, render in `ui/app.js` (`hg.on` switch).
-7. **Tests**: extend `crates/sim/tests/e2e.rs`. Run `cargo test` (all crates) before building.
-8. **Release**: bump `version` in the root `Cargo.toml`, then `android/build.sh` and `windows/build.sh`. Use the same `keys/` so the APK updates in place.
+7. **Tests**: extend `crates/sim/tests/e2e.rs`. Run the same command CI uses before building: `cargo test --locked -p hamgam-proto -p hamgam-client -p hamgam-sim -p hamgam-desktop`.
+8. **Release**: bump `version` in the root `Cargo.toml` and increment `android/build-number`, then `android/build.sh` and `windows/build.sh`. Use the same `keys/` so the APK updates in place.
 
 Worked examples in the code: volume (`Msg::Volume*`, `Platform::volume/set_volume`, `VolumeWatch.java`, `Client::set_volume`, IPC `volume`) and mark-read (`Msg::SmsRead`, `Platform::sms_mark_read`, IPC `mark_read`, toast `a=read`). A cap a platform may lack (volume) is announced only when `Platform` reports support, and the client returns `None` from the setter when the phone lacks it.
 
