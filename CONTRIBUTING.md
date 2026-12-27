@@ -14,8 +14,11 @@
 
 ```bash
 rustup toolchain install stable
-cargo test -p hamgam-proto -p hamgam-client -p hamgam-sim -p hamgam-desktop
+cargo fmt --all
+cargo test --locked -p hamgam-proto -p hamgam-client -p hamgam-sim -p hamgam-desktop
 ```
+
+بررسی CI با `cargo fmt --all --check` شروع می‌شود؛ پیش از فرستادن تغییر `cargo fmt --all` را اجرا کنید تا به‌خاطر قالب‌بندی قرمز نشود.
 
 برای ساخت APK و نصب‌کنندهٔ ویندوز، [ساخت از سورس](docs/build-from-source.md) را ببینید. برای کار روی رابط ویندوز به اندروید یا ویندوز نیاز ندارید:
 
