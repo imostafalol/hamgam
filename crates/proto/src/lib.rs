@@ -114,3 +114,34 @@ pub fn tune_tcp(stream: &std::net::TcpStream) {
     let ka = ka.with_retries(3);
     let _ = sock.set_tcp_keepalive(&ka);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn error_display_is_stable() {
+        assert_eq!(Error::Protocol("bad frame").to_string(), "protocol: bad frame");
+        assert_eq!(Error::UnknownPeer.to_string(), "unknown peer");
+        assert_eq!(Error::PairingFailed.to_string(), "pairing failed");
+    }
+
+    #[test]
+    fn io_error_converts_and_keeps_message() {
+        let e: Error = std::io::Error::new(std::io::ErrorKind::Other, "boom").into();
+        assert!(matches!(e, Error::Io(_)));
+        assert_eq!(e.to_string(), "io: boom");
+    }
+
+    #[test]
+    fn prefaces_differ_and_ports_do_not_collide() {
+        assert_ne!(PREFACE_SESSION, PREFACE_PAIR);
+        assert_eq!(&PREFACE_SESSION[..4], &PREFACE_PAIR[..4]);
+        assert_ne!(TCP_PORT, DISCOVERY_PORT);
+    }
+
+    #[test]
+    fn now_ms_is_after_2020() {
+        assert!(now_ms() > 1_577_836_800_000);
+    }
+}
