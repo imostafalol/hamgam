@@ -87,6 +87,10 @@ Signing keys are not in the repository; see [`keys/README.md`](keys/README.md). 
 | `design-kit/` | Tokens, palette, icons, app icon, font |
 | `release/v1.0.0/` | Signed binaries and checksums |
 
+## Contributing
+
+Bug reports, feature ideas, translations and code are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) first; the CONTRIBUTING guide is in Persian, and the commands in the Build section above are the same ones CI runs. Report security issues privately as described in [SECURITY.md](SECURITY.md), not in a public issue. To add a feature end to end, follow [docs/EXTENDING.md](docs/EXTENDING.md); the Windows UI rules are in [docs/UI-CONTRACT.md](docs/UI-CONTRACT.md). Release notes are in [CHANGELOG.md](CHANGELOG.md) (Persian).
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Vazirmatn is under the SIL OFL 1.1; third-party licenses are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
