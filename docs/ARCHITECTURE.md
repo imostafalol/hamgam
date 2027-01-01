@@ -31,10 +31,13 @@ Android phone (hotspot, usually the gateway)            Windows laptop
 | notif_reply | →phone | req, key, text |
 | notif_action | →phone | req, key, idx |
 | notif_dismiss | →phone | key |
+| media_cmd | →phone | req, key, cmd (`play`, `pause`, `toggle`, `next`, `prev`, `seek`, `stop`), pos? (ms, for `seek`) → result (cap `media`) |
 | icon_req / icon | ↔ | id / id, png(base64) |
 | sms_new | phone→ | id, thread, addr, name, body, time, out |
 | sms_sync_req / sms_sync | ↔ | since, limit / items[] |
-| sms_send | →phone | req, addr, body |
+| sms_send | →phone | req, addr, body, sim? (subscription id, 0 = phone default) |
+| sims_req / sims | ↔ | — / items[{id,slot,name,…}], default (cap `sims`) |
+| contacts_req / contacts | ↔ | — / items[] (cap `contacts`) |
 | sms_read | →phone | req, addr, name — best effort mark-read (cap `sms.read`) |
 | volume_req / volume | ↔ | — / streams[{id,level,max,muted}], ringer (cap `volume`; pushed after hello and on change) |
 | volume_set | →phone | req, stream, level?, mute?, ringer? → result, then a fresh `volume` |
